@@ -16,6 +16,7 @@ const organizationJsonLd = {
   serviceType: "Website design and development",
   ...(siteConfig.contact.email ? { email: siteConfig.contact.email } : {}),
   ...(siteConfig.contact.phone ? { telephone: siteConfig.contact.phone } : {}),
+  ...(siteConfig.contact.address ? { address: siteConfig.contact.address } : {}),
 };
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {

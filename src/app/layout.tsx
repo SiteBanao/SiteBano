@@ -68,6 +68,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-IN"
+      // The homepage's inline gate script sets data-three / data-preload before React hydrates.
+      suppressHydrationWarning
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${jakarta.variable} antialiased`}
     >

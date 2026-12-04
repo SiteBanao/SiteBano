@@ -1,11 +1,18 @@
 /**
  * Central site configuration.
  *
- * Every real-world detail (phone, email, WhatsApp, socials, form endpoint)
- * comes from environment variables so nothing fabricated ships to production.
- * Copy `.env.example` to `.env.local` and fill in your actual details.
- * When a value is missing the UI shows a clearly labelled placeholder instead.
+ * Real-world details (phone, email, WhatsApp, socials, form endpoint) come from
+ * environment variables. The business phone, email, address and hours below are
+ * SiteBanao's own and are used when their variables are empty. Anything else that is missing
+ * shows a clearly labelled placeholder instead, so nothing fabricated ships.
+ * Copy `.env.example` to `.env.local` to override or add details.
  */
+
+/** SiteBanao's own contact details. */
+const businessPhone = "+91 8459409792";
+const businessEmail = "sitebanao.support@gmail.com";
+const businessAddress = "Hyderabad, Telangana";
+const businessHours = "10 AM to 6 PM";
 
 const clean = (value: string | undefined) => {
   const v = value?.trim();
@@ -27,10 +34,10 @@ export const siteConfig = {
 
   contact: {
     whatsappNumber,
-    phone: clean(process.env.NEXT_PUBLIC_CONTACT_PHONE),
-    email: clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
-    address: clean(process.env.NEXT_PUBLIC_BUSINESS_ADDRESS),
-    hours: clean(process.env.NEXT_PUBLIC_BUSINESS_HOURS),
+    phone: clean(process.env.NEXT_PUBLIC_CONTACT_PHONE) ?? businessPhone,
+    email: clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? businessEmail,
+    address: clean(process.env.NEXT_PUBLIC_BUSINESS_ADDRESS) ?? businessAddress,
+    hours: clean(process.env.NEXT_PUBLIC_BUSINESS_HOURS) ?? businessHours,
   },
 
   social: [

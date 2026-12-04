@@ -57,13 +57,13 @@ npm run dev                    # http://localhost:3000
 
 ## Configuration (`.env.local`)
 
-Everything business-specific is set through environment variables, so no real-world details are hard-coded. See [`.env.example`](.env.example).
+Business details are set through environment variables. See [`.env.example`](.env.example). The one exception: SiteBanao's own phone (+91 8459409792), email (sitebanao.support@gmail.com), address (Hyderabad, Telangana) and hours (10 AM to 6 PM) are written in `src/config/site.ts` and used whenever their variables are empty.
 
 | Variable | Used for |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, Open Graph |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Country code + number, digits only, e.g. `91XXXXXXXXXX`. **Until set, WhatsApp buttons link to `/contact`.** |
-| `NEXT_PUBLIC_CONTACT_PHONE` / `_EMAIL` / `NEXT_PUBLIC_BUSINESS_ADDRESS` / `_HOURS` | Footer + Contact page (placeholders when empty) |
+| `NEXT_PUBLIC_CONTACT_PHONE` / `_EMAIL` / `NEXT_PUBLIC_BUSINESS_ADDRESS` / `_HOURS` | Footer + Contact page. Optional: they default to SiteBanao's own details |
 | `NEXT_PUBLIC_INSTAGRAM_URL`, `_FACEBOOK_URL`, `_LINKEDIN_URL`, `_YOUTUBE_URL`, `_X_URL` | Footer social icons (greyed-out when empty) |
 | `NEXT_PUBLIC_FORM_ENDPOINT` | Enquiry form delivery endpoint (see below) |
 | `NEXT_PUBLIC_FORM_ACCESS_KEY` | Optional access key (e.g. Web3Forms) |
@@ -121,6 +121,29 @@ How it stays fast and safe:
 - All content is still server-rendered. A `<noscript>` rule shows everything if JavaScript is off.
 - `MotionConfig reducedMotion="user"` plus `useReducedMotion` respect the visitor's "reduce motion" setting.
 - Components live in `src/components/motion/`. Don't put Motion and CSS hover transforms on the same element, because Motion writes inline `transform`.
+
+### 3D homepage
+
+The homepage (and only the homepage) has an interactive 3D layer built with [three.js](https://threejs.org) through React Three Fiber and drei. Demo sites and other pages stay flat.
+
+| Chapter | What the 3D does | HTML section |
+| --- | --- | --- |
+| Hero | The SiteBanao mark as a 3D browser window with its swoosh and a clicking cursor | `LiveHero` |
+| Teardown | The café demo page splits into its six parts; the part being named lifts out | `chapters/Teardown` |
+| Process | A route with five stops; the cursor travels it and each stop raises a card of that build stage | `chapters/RouteChapter` |
+| Devices | A laptop opens, then a tablet and phone slide in, all showing the real café site | `ScreensShowcase` |
+| Pricing | Each package as a stack of pages (1, up to 5, up to 8) over its column | `PricingSheet` |
+| Designs | The nine demos on a curved row that turns as you scroll | `chapters/DemosChapter` |
+| Finale | Eight designs settle in a grid around an empty page with a blinking caret | `FinalCall` |
+
+The background stays clean; each object casts a soft, real shadow behind it.
+
+How it works:
+- All text is ordinary HTML. Each section carries `data-chapter`, and an empty `data-anchor` box marks where its 3D object goes. One fixed canvas behind the page reads those boxes every frame, so the 3D lines up with the layout at any screen size. Shared timings live in `src/components/brand3d/chapters.ts`.
+- **Who gets 3D:** an inline script decides before the first paint (`src/components/brand3d/gate.ts`). It turns 3D off for "reduce motion", data saver, under 4 GB memory or 4 CPU cores, or no WebGL2. Those visitors get the flat version (sections marked `only-2d`). If WebGL fails later, the page switches to flat by itself.
+- **Speed:** the 3D code is one separate ~250 KB (gzipped) download that only capable devices fetch. Each chapter's images load when the visitor is about two screens away (about 0.9 MB in all). Rendering pauses whenever no 3D chapter is on screen.
+- A short loading screen (a website blueprint drawing itself) shows on the first visit of a session only, for at most 4.5 seconds.
+- To test, add `?3d=on` or `?3d=off` to the homepage URL.
 
 ### Photography
 

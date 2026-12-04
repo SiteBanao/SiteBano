@@ -30,9 +30,14 @@ export function DemoSite({ demo }: { demo: DemoProject }) {
   const isPremium = pkg.id === "professional";
 
   return (
-    <div style={style} className="min-h-dvh bg-white">
+    <div style={style} className="demo-root min-h-dvh bg-white">
+      {/* Build-stage anchors: /portfolio/<slug>#build-wire etc. render one stage of the build
+          with CSS only (used for the homepage "Live Build" screenshots). */}
+      <span id="build-wire" hidden />
+      <span id="build-design" hidden />
+      <span id="build-live" hidden />
       {/* SiteBanao demo banner */}
-      <div className="sticky top-0 z-50 border-b border-white/10 bg-ink text-white">
+      <div className="demo-chrome sticky top-0 z-50 border-b border-white/10 bg-ink text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Link href="/portfolio" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-white/80 hover:bg-white/10 hover:text-white">
@@ -302,7 +307,7 @@ export function DemoSite({ demo }: { demo: DemoProject }) {
       </footer>
 
       {/* Conversion bar */}
-      <div className="bg-ink px-4 py-14 text-center text-white sm:px-6">
+      <div className="demo-chrome bg-ink px-4 py-14 text-center text-white sm:px-6">
         <p className="font-display text-2xl font-bold sm:text-3xl">Like this design?</p>
         <p className="mx-auto mt-2 max-w-xl text-white/70">
           Get a website like {demo.name}, customised with your name, colours, photos and content, starting at{" "}
