@@ -4,7 +4,7 @@ Production-ready marketing website for **SiteBanao**, a startup that builds affo
 
 > _Premium websites. Affordable pricing. No unnecessary complications._
 
-Built with **Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Lucide icons**. No paid APIs, UI kits or services.
+Built with **Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Motion · Lucide icons**. No paid APIs, UI kits or services.
 
 ---
 
@@ -21,7 +21,8 @@ Built with **Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v
 | **Portfolio** | Clearly labelled _demonstration_ designs for fictional businesses, with "View Live Demo" and "Get This Website" on each |
 | **SEO** | Per-page metadata, Open Graph image, JSON-LD (ProfessionalService + FAQPage), `sitemap.xml`, `robots.txt`, semantic HTML, canonical URLs |
 | **Accessibility** | Skip link, keyboard-friendly nav, native `<details>` FAQ, labelled form controls, `aria-live` totals, reduced-motion support |
-| **Performance** | Statically prerendered pages, zero raster images (mockups are pure HTML/CSS/SVG), self-hosted fonts via `next/font` |
+| **Visuals** | Realistic CSS MacBook Pro, iPad and iPhone mockups; real photography on every demo site, industry card and service |
+| **Performance** | Statically prerendered pages, responsive `next/image` photos resized by Unsplash's CDN (WebP/AVIF), self-hosted fonts via `next/font` |
 
 ### Honesty built in
 
@@ -56,13 +57,13 @@ npm run dev                    # http://localhost:3000
 
 ## Configuration (`.env.local`)
 
-Everything business-specific is set through environment variables, so no real-world details are hard-coded. See [`.env.example`](.env.example).
+Business details are set through environment variables. See [`.env.example`](.env.example). The one exception: SiteBanao's own phone (+91 8459409792), email (sitebanao.support@gmail.com), address (Hyderabad, Telangana) and hours (10 AM to 6 PM) are written in `src/config/site.ts` and used whenever their variables are empty.
 
 | Variable | Used for |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, Open Graph |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Country code + number, digits only, e.g. `91XXXXXXXXXX`. **Until set, WhatsApp buttons link to `/contact`.** |
-| `NEXT_PUBLIC_CONTACT_PHONE` / `_EMAIL` / `NEXT_PUBLIC_BUSINESS_ADDRESS` / `_HOURS` | Footer + Contact page (placeholders when empty) |
+| `NEXT_PUBLIC_CONTACT_PHONE` / `_EMAIL` / `NEXT_PUBLIC_BUSINESS_ADDRESS` / `_HOURS` | Footer + Contact page. Optional: they default to SiteBanao's own details |
 | `NEXT_PUBLIC_INSTAGRAM_URL`, `_FACEBOOK_URL`, `_LINKEDIN_URL`, `_YOUTUBE_URL`, `_X_URL` | Footer social icons (greyed-out when empty) |
 | `NEXT_PUBLIC_FORM_ENDPOINT` | Enquiry form delivery endpoint (see below) |
 | `NEXT_PUBLIC_FORM_ACCESS_KEY` | Optional access key (e.g. Web3Forms) |
@@ -95,12 +96,75 @@ All content lives in typed data files, so most edits never touch a component:
 | `src/data/services.ts` | Services page and "Why choose" items |
 | `src/data/process.ts` | 5-step process |
 | `src/data/faqs.ts` | FAQ questions and answers |
+| `src/data/photos.ts` | All photography (Unsplash IDs, alt text, gallery captions) |
+| `src/data/team.ts` | The six co-founders: names, roles and photos (`public/team/`) |
 
-**Before launch, please review:** typical timelines (`packages.ts`), add-on prices and calculator estimates (`addons.ts`), and the Terms / Privacy pages (starter templates that should be reviewed by a legal professional and updated with your registered business details).
+**Before launch, please add** each founder's name and role in `src/data/team.ts` (cards show "Co-founder" until then), **and review:** typical timelines (`packages.ts`), add-on prices and calculator estimates (`addons.ts`), and the Terms / Privacy pages (starter templates that should be reviewed by a legal professional and updated with your registered business details).
+
+### Animations (Motion)
+
+Animations use [Motion](https://motion.dev) (formerly Framer Motion), kept deliberately subtle:
+
+| Where | What |
+| --- | --- |
+| Section headings & card grids | Fade/rise into view once, with a gentle stagger (`Reveal`, `StaggerList`, `StaggerItem`) |
+| Hero devices | Entrance plus scroll parallax: the iPad and iPhone drift at different depths (`HeroLayer`) |
+| Portfolio filter | Cards glide to new positions; the active filter pill slides (layout animations) |
+| Mobile menu | Slides down, links cascade in (`AnimatePresence`) |
+| Process timeline | Connector line draws itself (`DrawLine`) |
+| Cost calculator | Total counts to the new value (`AnimatedINR`) |
+| WhatsApp button | Springs in after load (`PopIn`) |
+| FAQ | Smooth open/close with pure CSS (`::details-content`), no JavaScript |
+
+How it stays fast and safe:
+- `LazyMotion` + `m.*` components load only Motion's lighter `domAnimation` features. The larger layout feature set is lazy-loaded on the Portfolio page only.
+- All content is still server-rendered. A `<noscript>` rule shows everything if JavaScript is off.
+- `MotionConfig reducedMotion="user"` plus `useReducedMotion` respect the visitor's "reduce motion" setting.
+- Components live in `src/components/motion/`. Don't put Motion and CSS hover transforms on the same element, because Motion writes inline `transform`.
+
+### 3D homepage
+
+The homepage (and only the homepage) has an interactive 3D layer built with [three.js](https://threejs.org) through React Three Fiber and drei. Demo sites and other pages stay flat.
+
+| Chapter | What the 3D does | HTML section |
+| --- | --- | --- |
+| Hero | The SiteBanao mark as a 3D browser window with its swoosh and a clicking cursor | `LiveHero` |
+| Teardown | The café demo page splits into its six parts; the part being named lifts out | `chapters/Teardown` |
+| Process | A route with five stops; the cursor travels it and each stop raises a card of that build stage | `chapters/RouteChapter` |
+| Devices | A laptop opens, then a tablet and phone slide in, all showing the real café site | `ScreensShowcase` |
+| Pricing | Each package as a stack of pages (1, up to 5, up to 8) over its column | `PricingSheet` |
+| Designs | The nine demos on a curved row that turns as you scroll | `chapters/DemosChapter` |
+| Finale | Eight designs settle in a grid around an empty page with a blinking caret | `FinalCall` |
+
+The background stays clean; each object casts a soft, real shadow behind it.
+
+How it works:
+- All text is ordinary HTML. Each section carries `data-chapter`, and an empty `data-anchor` box marks where its 3D object goes. One fixed canvas behind the page reads those boxes every frame, so the 3D lines up with the layout at any screen size. Shared timings live in `src/components/brand3d/chapters.ts`.
+- **Who gets 3D:** an inline script decides before the first paint (`src/components/brand3d/gate.ts`). It turns 3D off for "reduce motion", data saver, under 4 GB memory or 4 CPU cores, or no WebGL2. Those visitors get the flat version (sections marked `only-2d`). If WebGL fails later, the page switches to flat by itself.
+- **Speed:** the 3D code is one separate ~250 KB (gzipped) download that only capable devices fetch. Each chapter's images load when the visitor is about two screens away (about 0.9 MB in all). Rendering pauses whenever no 3D chapter is on screen.
+- A short loading screen (a website blueprint drawing itself) shows on the first visit of a session only, for at most 4.5 seconds.
+- To test, add `?3d=on` or `?3d=off` to the homepage URL.
+
+### Photography
+
+All photos are free images from [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license) (free for commercial use, no attribution required). No Unsplash+ / premium images are used. Every photo is listed in `src/data/photos.ts`. To change one, replace its ID with the ID from any free Unsplash photo URL (`images.unsplash.com/photo-<id>`). To use your own photos, put them in `public/` and reference them as `/your-photo.jpg`.
+
+Photos are rendered with `next/image` through a custom loader (`src/lib/image-loader.ts`) that asks Unsplash's CDN for exactly the width each device needs, in modern formats. This works on any host, without a Next.js image server.
 
 ### Logo
 
 The logo mark (browser window, `</>`, swoosh and cursor) is redrawn as an SVG in `src/components/brand/Logo.tsx` and `src/app/icon.svg`, so it stays crisp and loads instantly. To use your original artwork instead, add it to `public/` and swap the `<LogoMark />` contents for a `next/image`.
+
+**Logo animation.** The two logo GIFs in the project root are used as follows:
+
+- *Dark neon version* (`SiteBanao Logo Animation Progression.gif`), enhanced into `public/brand/sitebanao-logo-intro.{webm,mp4}` with smooth 30 fps cross-dissolves, reduced gradient banding and a held final frame (about 120 KB, versus 250 KB for the looping GIF). It plays once in the footer when scrolled into view (`LogoReel`) and replays on hover. `sitebanao-logo-poster.webp` is the still shown before playback and to reduced-motion users.
+- *Transparent version* (`SiteBanao Logo Animation Frames.gif`) is recreated in code: the header and 404 logos run the same sequence (swoosh, window, `</>`, cursor click, sparks, wordmark) as sharp SVG with CSS keyframes (`.sb-animated` in `globals.css`), once per page load.
+
+To regenerate the video from an updated GIF (requires ffmpeg):
+
+```bash
+ffmpeg -i "SiteBanao Logo Animation Progression.gif" -vf "crop=508:336:0:0,format=yuv420p,framerate=fps=30:interp_start=48:interp_end=208:scene=100,deband=1thr=0.015:2thr=0.015:3thr=0.015:range=12:blur=1,tpad=stop_mode=clone:stop_duration=2.2" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart -an public/brand/sitebanao-logo-intro.mp4
+```
 
 ---
 
@@ -126,7 +190,7 @@ src/
 │   ├── pricing/     # PricingCards, ComparisonTable, CostCalculator
 │   ├── portfolio/   # PortfolioCard, PortfolioGallery, DemoSite
 │   ├── contact/     # EnquiryForm
-│   ├── mockups/     # Device frames + MiniSite (scalable website previews)
+│   ├── mockups/     # Realistic MacBook / iPad / iPhone frames + MiniSite previews
 │   └── shared/      # PageHeader, FAQ, ProcessTimeline, FinalCta, LegalPage
 ├── config/site.ts
 ├── data/            # All editable content (see above)
